@@ -1,0 +1,13 @@
+{
+  "challenge_module": "FormalConjectures.Wikipedia.Singmaster",
+  "solution_module": "Main",
+  "theorem_names": [
+    "Singmaster.singmaster"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

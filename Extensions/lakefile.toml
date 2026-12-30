@@ -1,0 +1,69 @@
+name = "singmaster_conjecture"
+version = "1.0.0"
+defaultTargets = ["Main", "Conjecture"]
+allowNonModules = true
+
+[[require]]
+name = "Arithmetic"
+git = "https://github.com/lsernau/abc-lean.git"
+rev = "6b1a33c1a32933e35fb9584b09ac00f74f4eea16"
+
+[[require]]
+name = "formal_conjectures"
+git = "https://github.com/google-deepmind/formal-conjectures.git"
+rev = "afa871bc41c37d66121cea679f4e2c3553ac5e7a"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "P"
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "Q"
+leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }
+
+[[lean_lib]]
+name = "Pascal"
+
+[[lean_lib]]
+name = "Schedule"
+
+[[lean_lib]]
+name = "Bridge"
+
+[[lean_lib]]
+name = "Assembly"
+
+[[lean_lib]]
+name = "Main"
+
+[[lean_lib]]
+name = "Columns"
+
+[[lean_lib]]
+name = "FixedBridge"
+
+[[lean_lib]]
+name = "Coded"
+
+[[lean_lib]]
+name = "Wide"
+
+[[lean_lib]]
+name = "Curves"
+
+[[lean_lib]]
+name = "Results"
+
+[[lean_lib]]
+name = "Range"
+
+[[lean_lib]]
+name = "Interior"
+
+[[lean_lib]]
+name = "Conjecture"
