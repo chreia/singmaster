@@ -2,14 +2,14 @@
 
 This Lean project proves [the eventual bound of eight](Results/SparseTail.lean) and classifies [interior repetitions](Interior.lean). It also proves estimates for the frequencies and spacing of repeated values. The [uniform proof in the parent directory](../README.md) has a smaller explicit constant and fewer dependencies.
 
-Write $N(t)$ for the number of pairs $(n,k)$ with $1\le k<n$ and $\binom nk=t$. Reflected positions count separately when distinct. The results in [Conjecture.lean](Conjecture.lean), [Interior.lean](Interior.lean) and [Range.lean](Range.lean) give
+Write $N(t)$ for the number of pairs $(n,k)$ with $1\le k<n$ and $\binom nk=t$. For $t>1$ this counts all occurrences in Pascal's triangle, with reflected positions counted separately when distinct. The results in [Conjecture.lean](Conjecture.lean), [Interior.lean](Interior.lean) and [Range.lean](Range.lean) give
 
 $$
  N(t)\le 2^{10^{250}}\quad\text{for all }t,\qquad
  N(t)\in\{2,3,4,5,6,8\}\quad\text{for all sufficiently large }t .
 $$
 
-The first estimate is explicit. The proof of the second gives no numerical starting point. The example $3003$ occurs exactly eight times. Whether any integer greater than one occurs more than eight times and whether infinitely many attain eight remain open here.
+The first bound is explicit. The second holds beyond an unspecified threshold. The [least integer of multiplicity eight](Range.lean) is $3003$.
 
 ## Classifying collisions
 

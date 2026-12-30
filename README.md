@@ -2,7 +2,9 @@
 
 Sebastien Kawada
 
-We prove in Lean that the number of occurrences of an integer $t>1$ in Pascal's triangle is bounded by an absolute constant. The [proof](Singmaster.lean#L42-L52) gives the explicit bound $2^{10^{98}}$. A [second development](Extensions/Range.lean) proves that every sufficiently large integer occurs at most eight times. The [verification guide](VERIFICATION.md) explains how to check both results.
+We prove [Singmaster's conjecture](Singmaster.lean#L42-L52) in Lean. Every integer $t>1$ occurs at most $2^{10^{98}}$ times in Pascal's triangle. Every sufficiently large integer occurs [at most eight times](Extensions/Results/SparseTail.lean).
+
+The [Zenodo archive](https://doi.org/10.5281/zenodo.25804372) contains the source for [version 1.0.0](https://github.com/chreia/singmaster/releases/tag/v1.0.0) and a two-page outline of the proof. The [verification guide](VERIFICATION.md) explains how to check both results.
 
 An occurrence is a pair $(n,k)$ with $1\le k<n$ and $\binom{n}{k}=t$. Reflection counts twice unless $n=2k$. For instance, $3003$ occurs eight times. It is the first integer greater than one to do so.
 
@@ -56,7 +58,7 @@ python3 verify.py --full
 | Asymptotics of the Fibonacci values | [`Singmaster.FibFamily.value_asymptotic`](Extensions/Pascal/FibAsymptotic/Second.lean) |
 | Frequencies and spacing | [`Singmaster.four_next_limit` and `eight_spacing_refined`](Extensions/Conjecture.lean) |
 
-The [guide to the extensions](Extensions/README.md) states the quantifiers and the ranges of the classification results. In particular the upper bound of eight is eventual. Whether any integer greater than one occurs more than eight times remains undecided here.
+The [guide to the extensions](Extensions/README.md) describes the range of the classification and the role of the Fibonacci family.
 
 ## The paper and the formal proofs
 
