@@ -23,7 +23,7 @@ $$
 Here $F_0=0$ and $F_1=1$. The [family](Pascal/Examples/Fibonacci.lean) is classical. The following statements describe when it accounts for every pair of equal entries.
 
 * `short_collisions` gives absolute positive integers $A,T$ such that if $t\ge T$ and $d^A<m$, the two positions are $(r_i,k_i)$ and $(r_i-1,k_i+1)$ for a unique $i$.
-* `interior_collisions` gives the same classification under $N\le M^C$ for every fixed $C$ and every sufficiently large $t$ depending on $C$. The stronger `variable_power_collisions` permits $C$ to grow subject to the explicit [spacing threshold](Pascal/Numeric/Subpower.lean).
+* `interior_collisions` gives the same classification under $N\le M^C$ for every fixed $C$ and every sufficiently large $t$ depending on $C$. The theorem `variable_power_collisions` gives absolute constants $A,T$ such that for $t\ge T$ the same conclusion holds whenever $N\le M^C$ and $M$ is at least the [spacing threshold](Pascal/Numeric/Subpower.lean) for $C,A$. Here $C$ may be any positive integer.
 * `eventual_eight_iff` says that for all sufficiently large $t$, one has $N(t)=8$ exactly when $t=t_i$ and there is a further left-half position $(n,k)$ with $2\le k<k_i$. The index and extra position are unique by [the uniqueness theorem](Interior.lean). For each fixed $C$, the extra position satisfies $k^C<n$ beyond a threshold depending on $C$.
 * `limsup_fibonacci` shows that $\limsup_i N(t_i)=\limsup_t N(t)$. The limit superior is eight if infinitely many indices admit an extra position, and six otherwise.
 * `eight_spacing` gives $v>u^{\varphi^4}$ for any sufficiently large eightfold values $u<v$, where $\varphi=(1+\sqrt5)/2$. This exponent is best possible for the full sequence of adjacent repetitions. The proof does not require infinitely many eightfold values.
@@ -68,7 +68,7 @@ The limit $A_8(X)/\log\log X\to c\delta$ holds exactly when the positive indices
 | `multiplicity_limits` | $\liminf N(t)=2$ and $\limsup N(t)\in\{6,8\}$. |
 | `bounded_displacements` | For any fixed $D$, all sufficiently large equal pairs on the left half with distinct columns and total row and column displacement at most $D$ are adjacent members of the classical Fibonacci construction. |
 | `Directions.equal_bound_choose` | For equal displacements $2\le c\le m\le n$, the equality $\binom nm=\binom{n+c}{m-c}$ forces $n<6c^2$. |
-| `Directions.line_exclusion` | For equal entries at left-half positions $(x+y,x)$ and $(x+y+a,x-b)$ with $a,b>0$, the inequality $\lvert py-qx\rvert\le C(a+b)$ for some $1\le p,q\le C$ implies $x\le (a+b)^{A(C)}$. |
+| `Directions.line_exclusion` | For equal entries at left-half positions $(x+y,x)$ and $(x+y+a,x-b)$ with $a,b>0$, the inequality $\lvert py-qx\rvert\le C(a+b)$ for some integers $1\le p,q\le C$ implies $x\le (a+b)^{A(C)}$. |
 | `fixed_falling_columns` | Falling factorials of two distinct fixed lengths at least two share only finitely many values. |
 
 ## Checking the results

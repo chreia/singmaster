@@ -62,6 +62,26 @@ private def same (a b : ConstantInfo) : IO Unit := do
     for x in ra.rules, y in rb.rules do
       ensure (Expr.equal x.rhs y.rhs) s!"Different rule {x.ctor}"
 
+/-- Translate only the module component of generated binder scopes. -/
+private def translateScope : Name → Name
+  | .str (.str (.str p "FormalConjectures") "Wikipedia") "Singmaster" =>
+      .str (translateScope p) "Singmaster"
+  | .str p s => .str (translateScope p) s
+  | .num p i => .num (translateScope p) i
+  | .anonymous => .anonymous
+
+private def renameBinder (n : Name) : Name :=
+  if n.hasMacroScopes then translateScope n else n
+
+private def mainBinders : Expr → Expr
+  | .lam n t b i => .lam (renameBinder n) (mainBinders t) (mainBinders b) i
+  | .forallE n t b i => .forallE (renameBinder n) (mainBinders t) (mainBinders b) i
+  | .letE n t v b i => .letE (renameBinder n) (mainBinders t) (mainBinders v) (mainBinders b) i
+  | .app f a => .app (mainBinders f) (mainBinders a)
+  | .mdata m b => .mdata m (mainBinders b)
+  | .proj n i b => .proj n i (mainBinders b)
+  | e => e
+
 def main (args : List String) : IO Unit := do
   let [project] := args | throw <| IO.userError "Expected the built project directory"
   let official := `FormalConjectures.Wikipedia.Singmaster
@@ -69,8 +89,8 @@ def main (args : List String) : IO Unit := do
   let solution := `Singmaster.solutions
   let ref ← readEnv "reference" official
   let ans ← readEnv "candidate" official
-  let built ← readEnv (FilePath.mk project / ".lake/build/lib/lean") official
-  for (env, mod) in [(ref, official), (ans, official), (built, official)] do
+  let built ← readEnv (FilePath.mk project / ".lake/build/lib/lean") `Singmaster
+  for (env, mod) in [(ref, official), (ans, official), (built, `Singmaster)] do
     for n in [theoremName, solution] do
       ensure ((← origin env n) == mod) s!"Wrong origin of {n}"
   let .thmInfo challenge ← decl ref theoremName | throw <| IO.userError "No challenge theorem"
@@ -95,22 +115,43 @@ def main (args : List String) : IO Unit := do
   let (deps, ax) ← closure ans #[theoremName]
   ensure (ax == ["Classical.choice", "Quot.sound", "propext"]) s!"Unexpected axioms {ax}"
   IO.println s!"Singmaster.singmaster reaches {deps.size} declarations. Axioms {ax}"
-  let catalogueImports := built.allImportedModuleNames.toList.map toString
-  let ansImports := ans.allImportedModuleNames.toList.map toString
-  ensure (catalogueImports.mergeSort == ansImports.mergeSort) "Different import lists"
+  ensure (!(built.allImportedModuleNames.contains official)) "Catalogue theorem loaded into Singmaster"
+  let mainImports := built.allImportedModuleNames.toList.map toString
+  let ansImports := ans.allImportedModuleNames.toList.map fun n =>
+    if n == official then "Singmaster" else n.toString
+  ensure (mainImports.mergeSort == ansImports.mergeSort) "Different import lists"
   let mut modules : Std.HashSet Name := {}
   for n in deps do
     modules := modules.insert (← origin built n)
-    ensure ((← origin built n) == (← origin ans n)) s!"Wrong declaration origin for {n}"
-    same (← decl ans n) (← decl built n)
-  IO.println "The direct Lean build and the Lake build agree on every declaration of the proof."
+    let a ← decl ans n
+    let b ← decl built n
+    let mod ← origin ans n
+    ensure ((← origin built n) == (if mod == official then `Singmaster else mod)) s!"Wrong Singmaster origin for {n}"
+    if [solution, `Singmaster.solutions.match_1, theoremName].contains n then
+      let va := a.value! true
+      let vb := b.value! true
+      ensure (a == b && Expr.equal (mainBinders a.type) b.type &&
+              Expr.equal (mainBinders va) vb) s!"Different Singmaster declaration {n}"
+      if !Expr.equal va vb then
+        IO.println s!"Translated the module in generated binder names for {n}."
+      if n == theoremName then
+        ensure (Expr.equal a.type b.type) "Different Singmaster theorem type"
+        let .app f (.lam t d (.lam z u body bi) bj) := va
+          | throw <| IO.userError "Unexpected shape of the witness"
+        ensure (Expr.equal (.app f (.lam t d (.lam (renameBinder z) u body bi) bj)) vb)
+          "Singmaster body changed beyond the one anonymous binder"
+        IO.println s!"Anonymous proof binder {z} becomes {renameBinder z}."
+    else
+      same a b
+  IO.println "Singmaster agrees on the theorem type and proof closure after module-specific binder names."
+
   let direct := proof.value.getUsedConstants
   for n in [`Singmaster.Numerals.bound, `Singmaster.solutions_finite, `Singmaster.Numerals.bound_all] do
     ensure (direct.contains n) s!"Missing proof term {n}"
   let (caps, ca) ← closure ans #[`Singmaster.Numerals.bound]
   ensure ca.isEmpty s!"Unexpected witness axioms {ca}"
   IO.println s!"The explicit witness reaches {caps.size} declarations. Axioms {ca}"
-  IO.println s!"The solution imports {catalogueImports.length} modules. The proof uses {modules.size} modules."
-  IO.FS.writeFile "imports.txt" (String.intercalate "\n" catalogueImports.mergeSort ++ "\n")
+  IO.println s!"Singmaster imports {mainImports.length} modules. The proof uses {modules.size} modules."
+  IO.FS.writeFile "imports.txt" (String.intercalate "\n" mainImports.mergeSort ++ "\n")
   IO.FS.writeFile "proof-modules.txt" (String.intercalate "\n" (modules.toList.map toString).mergeSort ++ "\n")
   IO.FS.writeFile "direct.txt" (String.intercalate "\n" (direct.toList.map toString).mergeSort ++ "\n")

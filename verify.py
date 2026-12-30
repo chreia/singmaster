@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 PIN = "7b4f824ed769628a423faa9c61c103d294deb25bec112def720934da0382b13f"
 TARGET = "Singmaster.singmaster"
 AXIOMS = ["propext", "Quot.sound", "Classical.choice"]
-REFERENCE = "FormalConjectures.Wikipedia.Singmaster"
+PROOF_MODULE = "Singmaster"
 PRIMITIVES = """Quot Quot.mk Quot.lift Quot.ind Singmaster.singmaster propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam""".split()
 CHECKERS = ["leanchecker", "leanchecker-paranoid", "lean4lean", "nanoda", "con-leche", "con-ron"]
 
@@ -30,7 +30,7 @@ def digest(path):
 
 
 def check_source():
-    source = (ROOT / "FormalConjectures/Wikipedia/Singmaster.lean").read_bytes()
+    source = (ROOT / "Singmaster.lean").read_bytes()
     imports = b'import Schedule.Single\n'
     proof = b'  exact \xe2\x9f\xa8Numerals.bound, fun t _ => \xe2\x9f\xa8solutions_finite t, Numerals.bound_all t\xe2\x9f\xa9\xe2\x9f\xa9\n'
     require(source.count(imports) == source.count(proof) == 1, "Unexpected edits to the catalogue theorem")
@@ -38,12 +38,19 @@ def check_source():
     require(hashlib.sha256(original).hexdigest() == PIN, "Official source mismatch")
     print("Official file recovered byte for byte after undoing the proof import and proof.", flush=True)
     manifest = ROOT / "SHA256SUMS"
-    if manifest.is_file():
-        records = manifest.read_text().splitlines()
-        for row in records:
-            expected, filename = row.split("  ", 1)
-            require(digest(ROOT / filename) == expected, "Digest mismatch in " + filename)
-        print(len(records), "file digests match.", flush=True)
+    require(manifest.is_file(), "Missing SHA256SUMS")
+    records = manifest.read_text().splitlines()
+    require(records, "Empty SHA256SUMS")
+    seen = set()
+    for row in records:
+        expected, filename = row.split("  ", 1)
+        require(filename not in seen, "Duplicate checksum for " + filename)
+        seen.add(filename)
+        require((ROOT / filename).is_file(), "Missing file " + filename)
+        require(digest(ROOT / filename) == expected, "Digest mismatch in " + filename)
+    require({"verify.py", "lakefile.toml", "lake-manifest.json", "lean-toolchain"} <= seen,
+            "Incomplete SHA256SUMS")
+    print(len(records), "file digests match.", flush=True)
     return original
 
 
@@ -60,10 +67,10 @@ def reports(report, names):
 
 
 def build(original):
-    lake("build", REFERENCE)
+    lake("build", PROOF_MODULE)
     ref = ROOT / "Checks" / "Upstream" / "Singmaster.lean.txt"
     require(ref.read_bytes() == original, "Reference differs from pinned file")
-    declaration = """import FormalConjectures.Wikipedia.Singmaster
+    declaration = """import Singmaster
 /-! # The exact catalogue theorem -/
 #check Singmaster.singmaster
 #print axioms Singmaster.singmaster
@@ -77,7 +84,7 @@ def build(original):
     report = lake("env", "lean", "Checks/Occurrences.lean", text=True, stdout=subprocess.PIPE).stdout
     print(report, end="", flush=True)
     reports(report, tests)
-    statements = """import FormalConjectures.Wikipedia.Singmaster
+    statements = """import Singmaster
 /-! # The numerical bound -/
 #print axioms Singmaster.Numerals.bound
 example (t : Nat) : (Singmaster.solutions t).ncard ≤ 2^(10^98 : Nat) :=
@@ -134,7 +141,7 @@ def main():
         return
     with tempfile.TemporaryDirectory() as folder:
         result = Path(folder) / "Proof.ndjson"
-        export(result, REFERENCE, PRIMITIVES)
+        export(result, PROOF_MODULE, PRIMITIVES)
         if args.full:
             challenge = Path(folder) / "Official.ndjson"
             lake("env", "python3", "-u", "Checks/Exact.py", "--controls",

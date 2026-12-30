@@ -28,7 +28,7 @@ The `--jobs` option controls the number of workers for each of Con-Leche and Con
 
 The reference is [Google DeepMind's Singmaster.lean](https://github.com/google-deepmind/formal-conjectures/blob/afa871bc41c37d66121cea679f4e2c3553ac5e7a/FormalConjectures/Wikipedia/Singmaster.lean). Its SHA-256 digest is `7b4f824ed769628a423faa9c61c103d294deb25bec112def720934da0382b13f`.
 
-1. [Exact.py](Checks/Exact.py) compiles the reference and the proved file separately at `FormalConjectures.Wikipedia.Singmaster`. The root project has the reference as [plain text](Checks/Upstream/Singmaster.lean.txt). The second project reads it from the pinned dependency and builds the proof in [Main.lean](Extensions/Main.lean).
+1. [Exact.py](Checks/Exact.py) compiles the reference and the proved file separately at `FormalConjectures.Wikipedia.Singmaster`. The proof is built as [Singmaster.lean](Singmaster.lean) in the root project and [Main.lean](Extensions/Main.lean) in the second. In both cases the check also compares the resulting declaration with the one compiled at the catalogue path. The root project includes the [reference text](Checks/Upstream/Singmaster.lean.txt). The second project reads it from the pinned dependency.
 2. [Exact.lean](Checks/Exact.lean) compares the elaborated theorem type and the declarations on which that type depends. This includes the body of `Singmaster.solutions`. The reference theorem itself is absent from the proof's imports. The three negative controls change the threshold, exclude the first column or replace the proof by a placeholder. All three must be rejected.
 3. [Occurrences.lean](Checks/Occurrences.lean) tests the conclusion in six forms. They include an arbitrary finite list of distinct positions and an array given only by Pascal's recurrence and boundary values.
 4. [Compare.lean](Checks/Compare.lean) runs `Lake.Check.compareAt` and `Lake.Check.checkAxioms` directly on separate exports of the challenge and the proof. These are local comparisons without a sandbox. The permitted axioms are `propext`, `Classical.choice` and `Quot.sound`. Neither `sorryAx` nor native evaluation axioms are permitted.
@@ -42,7 +42,7 @@ The comparison reports 5,263 matching declarations in the statement. The proof i
 'Singmaster.singmaster' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-The original catalogue tag `research open` and the extra proof import trigger catalogue style warnings. The included arithmetic libraries also produce linter warnings. A report of `sorryAx` is expected only in the deliberately rejected control. The reference file contains the catalogue's original placeholder.
+During the catalogue comparison, the original tag `research open` and the extra proof import trigger style warnings. The included arithmetic libraries also produce linter warnings. A report of `sorryAx` is expected only in the deliberately rejected control. The reference file contains the catalogue's original placeholder.
 
 The formal results and their precise ranges are listed in the [main theorem guide](README.md) and the [extension guide](Extensions/README.md).
 
@@ -58,13 +58,13 @@ These SHA-256 digests identify the exports used in the verification of the two p
 
 | Project | Export | SHA-256 |
 | --- | --- | --- |
-| Uniform bound | `Proof.ndjson` | `c94f08178628453f6593956c9b8761bb34d0923f69e8e4487927fa4a60407e2e` |
+| Uniform bound | `Proof.ndjson` | `979528e2824fcbd67c89aed82d71e352cd9360c8142dd64199ede4da69e20afb` |
 | Uniform bound | `Official.ndjson` | `01607c59f1b0f750b2e386c47ade8088569c342b9769662c8964c1f42fb3d066` |
 | Extensions | `Proof.ndjson` | `4fab48bd71cfd4272561808944408076121b159fd36f85f8f70843a091cfb89f` |
 | Extensions | `Official.ndjson` | `01607c59f1b0f750b2e386c47ade8088569c342b9769662c8964c1f42fb3d066` |
 | Extensions | `Conjecture.ndjson` | `d22019b179a4b564c373968abdb5ba4bd7542fbedbcca6663909d0aa4136f8b8` |
 
-In each project `Lake.Check.compareAt` and `Lake.Check.checkAxioms` accepted the proof of `Singmaster.singmaster`. All three negative controls were rejected. The six checkers accepted the uniform proof export and the joint export of the extensions.
+In each project `Lake.Check.compareAt` and `Lake.Check.checkAxioms` accepted the proof of `Singmaster.singmaster`. All three negative controls were rejected. A successful full run ends with six acceptance reports for the uniform proof export in the first project and six for the joint export in the second.
 
 ## Finite calculations
 

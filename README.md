@@ -2,7 +2,7 @@
 
 Sebastien Kawada
 
-We prove in Lean that the number of occurrences of an integer $t>1$ in Pascal's triangle is bounded by an absolute constant. The [proof](FormalConjectures/Wikipedia/Singmaster.lean) gives the explicit bound $2^{10^{98}}$. A [second development](Extensions/) proves that every sufficiently large integer occurs at most eight times.
+We prove in Lean that the number of occurrences of an integer $t>1$ in Pascal's triangle is bounded by an absolute constant. The [proof](Singmaster.lean#L42-L52) gives the explicit bound $2^{10^{98}}$. A [second development](Extensions/Range.lean) proves that every sufficiently large integer occurs at most eight times. The [verification guide](VERIFICATION.md) explains how to check both results.
 
 An occurrence is a pair $(n,k)$ with $1\le k<n$ and $\binom{n}{k}=t$. Reflection counts twice unless $n=2k$. For instance, $3003$ occurs eight times. It is the first integer greater than one to do so.
 
@@ -33,7 +33,7 @@ lake exe cache get
 python3 verify.py --full
 ```
 
-To compile just the theorem, use `lake build FormalConjectures.Wikipedia.Singmaster`. For a shorter verification, `python3 verify.py` builds the theorem and checks its type, its witness, the axioms and six formulations of the counting problem. The [verification guide](VERIFICATION.md) describes the comparison with the catalogue and the six proof replays.
+To compile just the theorem, use `lake build Singmaster`. For a shorter verification, `python3 verify.py` builds the theorem and checks its type, its witness, the axioms and six formulations of the counting problem. The [verification guide](VERIFICATION.md) describes the comparison with the catalogue and the six proof replays.
 
 The extensions form a separate Lake project. They use additional results on integral points and short tangent vectors. The commands above build the uniform proof without those dependencies. To check the extensions, start at the repository root and run
 
@@ -48,7 +48,7 @@ python3 verify.py --full
 
 | Result | Source |
 | --- | --- |
-| Uniform boundedness | [`Singmaster.singmaster`](FormalConjectures/Wikipedia/Singmaster.lean) |
+| Uniform boundedness | [`Singmaster.singmaster`](Singmaster.lean#L42-L52) |
 | Explicit constant | [`Singmaster.Numerals.bound_eq` and `bound_all`](Schedule/Single.lean) |
 | Eventual bound of eight | [`Singmaster.eventual_eight`](Extensions/Results/SparseTail.lean) |
 | First eightfold value and eventual exclusion of seven | [`Singmaster.first_eight_at_3003` and `finite_seven`](Extensions/Range.lean) |
@@ -60,7 +60,7 @@ The [guide to the extensions](Extensions/README.md) states the quantifiers and t
 
 ## The paper and the formal proofs
 
-Both parts of Theorem A are formalized. The two projects use different arguments and each proves uniform boundedness independently. The [guide to the formal statements](VERIFICATION.md) explains the comparison with the paper. The overlap theorem and the sharp estimate for the number of integers of multiplicity at least five are proved in the text.
+Both parts of Theorem A are formalized. Each project builds separately and proves uniform boundedness. They share the arithmetic tensor comparison and use different auxiliary polynomials and numerical estimates. The [guide to the formal statements](VERIFICATION.md) explains the comparison with the paper. The overlap theorem and the sharp estimate for the number of integers of multiplicity at least five are proved in the text.
 
 The [finite calculation for equal displacements](Computations/diagonal.py) and the [check of the collision diagram](Computations/collisions.py) use only the Python standard library. Run them from the root with
 

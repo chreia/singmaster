@@ -39,12 +39,19 @@ def check_source():
     require(hashlib.sha256(original).hexdigest() == PIN, "Official source mismatch")
     print("Official file recovered byte for byte after undoing the proof import and proof.", flush=True)
     manifest = ROOT / "SHA256SUMS"
-    if manifest.is_file():
-        records = manifest.read_text().splitlines()
-        for row in records:
-            expected, filename = row.split("  ", 1)
-            require(digest(ROOT / filename) == expected, "Digest mismatch in " + filename)
-        print(len(records), "file digests match.", flush=True)
+    require(manifest.is_file(), "Missing SHA256SUMS")
+    records = manifest.read_text().splitlines()
+    require(records, "Empty SHA256SUMS")
+    seen = set()
+    for row in records:
+        expected, filename = row.split("  ", 1)
+        require(filename not in seen, "Duplicate checksum for " + filename)
+        seen.add(filename)
+        require((ROOT / filename).is_file(), "Missing file " + filename)
+        require(digest(ROOT / filename) == expected, "Digest mismatch in " + filename)
+    require({"verify.py", "lakefile.toml", "lake-manifest.json", "lean-toolchain"} <= seen,
+            "Incomplete SHA256SUMS")
+    print(len(records), "file digests match.", flush=True)
     return original
 
 

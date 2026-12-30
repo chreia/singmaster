@@ -41,10 +41,14 @@ def material(root):
     for line in (upstream / "SHA256SUMS").read_text().splitlines():
         expected, item = line.split("  ", 1)
         content = source if Path(item) == PATH else (config if item == "lakefile.toml" else (root / item).read_bytes())
+        if item == "lake-manifest.json":
+            name = b'"name": "singmaster"'
+            require(content.count(name) == 1, "Unexpected package name")
+            content = content.replace(name, b'"name": "formal_conjectures"')
         require(expected == digest(content), "Modified upstream file " + item)
     require(digest(source) == SOURCE, "Unexpected catalogue file")
     require(digest(config) == OPTIONS, "Unexpected catalogue options")
-    answer = (root / PATH).read_bytes()
+    answer = (root / "Singmaster.lean").read_bytes()
     expected = source.replace(b"public import FormalConjecturesUtil\n",
                               b"public import FormalConjecturesUtil\nimport Schedule.Single\n")
     expected = expected.replace(b"  sorry\n", PROOF)
@@ -56,8 +60,10 @@ def material(root):
     project = tomllib.loads((root / "lakefile.toml").read_text())
     require(project["require"] == cfg["require"], "Changed upstream dependencies")
     require(project["leanOptions"] == cfg["leanOptions"], "Changed project options")
+    require(project["defaultTargets"] == ["Singmaster"], "Unexpected build target")
+    require({"name": "Singmaster"} in project["lean_lib"], "Unexpected proof library")
     for library in cfg["lean_lib"]:
-        if library["name"] in ("FormalConjectures", "FormalConjecturesForMathlib", "FormalConjecturesUtil"):
+        if library["name"] in ("FormalConjecturesForMathlib", "FormalConjecturesUtil"):
             require(library in project["lean_lib"], "Changed " + library["name"] + " options")
     print("Catalogue revision", REV)
     print("Catalogue SHA-256", SOURCE, flush=True)
@@ -119,7 +125,7 @@ def main():
     parser.add_argument("--reference-export", nargs="+")
     args = parser.parse_args()
     root = Path.cwd().resolve()
-    require((root / ".lake/build/lib/lean" / PATH.with_suffix(".olean")).is_file(), "Build the target first")
+    require((root / ".lake/build/lib/lean/Singmaster.olean").is_file(), "Build the target first")
     search = os.environ.get("LEAN_PATH", "").split(os.pathsep)
     require(all(Path(f).is_absolute() for f in search), "Run this script with lake env")
     src, candidate, flags = material(root)

@@ -1,4 +1,4 @@
-import FormalConjectures.Wikipedia.Singmaster
+import Singmaster
 
 /-! Independent consumer tests. The first statement avoids set-builder,
    arithmetic, order, product, cardinality and existential notation. -/
